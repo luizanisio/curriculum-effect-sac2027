@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pipeline (minimal) — SAC 2027</title>
+<!--
+  FIGURA MINIMALISTA — canvas 720 x 570 px, para figure (UMA coluna, ~8,4 cm de largura, ~6,7 cm de altura).
+  Nessa escala, 1 pt ~ 2,9 px: legendas (19 px) ~ 6,5 pt; títulos (22 px) ~ 7,5 pt.
+  Layout: três passos em cima (1 -> 2 -> 3), dois embaixo (4 <- de 3, 4 -> 5), em U.
+  Complementa o diagrama_05 (versão detalhada); mesmas cores.
+
+  EXPORTAÇÃO (vetorial): Chrome/Edge -> Ctrl+P -> "Salvar como PDF" -> Margens "Nenhuma"
+  -> marcar "Gráficos de segundo plano". O @page já tem o tamanho do canvas.
+  No LaTeX: \includegraphics[width=\columnwidth]{diagrama_06_pipeline_minimalista.pdf}
+-->
+<style>
+  :root {
+    --ink: #16202b; --muted: #56636f;
+    --data: #1a4f7a;  --data-bg: #e8f0f7;
+    --proxy: #1d6b6b; --proxy-bg: #e4f2f2;
+    --fw: #b8531b;    --fw-bg: #fdf4ed;
+    --eval: #1d6b4b;  --eval-bg: #e7f3ec;
+    --bay: #5b3f8c;   --bay-bg: #f0ebf8;
+    --lora: #cfe0ef;  --full: #f2c3a0;
+    --better: #2e7d4f; --equiv: #2f6fa8; --worse: #c0392b;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: #e9edf1; }
+  body {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(--ink);
+    display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px 16px;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .hint { font-size: 13px; color: var(--muted); }
+  @page { size: 720px 570px; margin: 0; }
+  @media print { html, body { background: #fff; padding: 0; gap: 0; } .hint { display: none; } }
+
+  #canvas { position: relative; width: 720px; height: 570px; background: #fff; overflow: hidden; }
+  .step { position: absolute; display: flex; flex-direction: column; gap: 10px; }
+  .head { height: 34px; display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 700; white-space: nowrap; }
+  .num {
+    width: 30px; height: 30px; border-radius: 50%; color: #fff; font-size: 17px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; flex: 0 0 30px;
+  }
+  .panel {
+    border-radius: 10px; border: 1.8px solid; padding: 13px;
+    display: flex; flex-direction: column; justify-content: center; gap: 9px;
+  }
+  .top .panel { height: 170px; }
+  .bot .panel { height: 150px; }
+  .cap { font-size: 19px; color: var(--muted); line-height: 1.25; text-align: center; }
+
+  /* pace icons under difficulty bars */
+  .pace-row { display: flex; justify-content: center; gap: 14px; margin-top: 0; }
+  .pace-icon { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .pace-icon svg { display: block; }
+  .pace-label { font-size: 13px; color: var(--proxy); font-weight: 600; }
+  .pace-divider { width: 80%; height: 0; border: none; border-top: 1px solid #b4cbcb; margin: 2px auto 0; }
+
+  /* positions: top row y=16, bottom row y=318 */
+  .s1 { left: 14px;  top: 16px;  width: 210px; }
+  .s2 { left: 254px; top: 16px;  width: 210px; }
+  .s3 { left: 494px; top: 16px;  width: 212px; }
+  .s5 { left: 14px;  top: 318px; width: 326px; }
+  .s4 { left: 380px; top: 318px; width: 326px; }
+
+  /* 1 settings */
+  .s1 .panel { border-color: var(--data); background: var(--data-bg); }
+  .pill { background: #fff; border: 1px solid #c3d4e4; border-radius: 7px; padding: 7px 11px; font-size: 18.5px; font-weight: 600; color: var(--data); display: flex; justify-content: space-between; }
+  .pill span { font-weight: 500; color: var(--muted); }
+
+  /* 2 difficulty */
+  .s2 .panel { border-color: var(--proxy); background: var(--proxy-bg); flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding-bottom: 10px; }
+  .bars-row { display: flex; align-items: flex-end; justify-content: center; gap: 12px; }
+  .col { width: 36px; border-radius: 5px 5px 3px 3px; }
+  .lvl { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 16px; font-weight: 600; color: var(--proxy); }
+
+  /* 3 protocols */
+  .s3 .panel { border: 2.4px dashed var(--fw); background: var(--fw-bg); gap: 5px; padding: 10px 13px; }
+  .stages { display: flex; height: 16px; }
+  .st { flex: 1; border-radius: 3px; overflow: hidden; }
+  .L {
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--lora),
+      var(--lora) 3px,
+      #9ec0de 3px,
+      #9ec0de 5px
+    );
+    border: 1px solid #7ea8cf;
+  }
+  .F {
+    background: var(--full);
+    border: 1px solid #dca883;
+  }
+  .real { flex: 0 0 3px; background: var(--ink); margin: 0 3px; border-radius: 1px; }
+  .virt { flex: 0 0 0; border-left: 2.2px dashed var(--ink); margin: 0 4px; opacity: .8; }
+  .legend { display: flex; justify-content: center; gap: 10px; font-size: 14.5px; color: var(--muted); flex-wrap: nowrap; white-space: nowrap; }
+  .sw { display: inline-block; width: 13px; height: 11px; border-radius: 2px; vertical-align: -1px; margin-right: 3px; }
+
+  /* 4 score */
+  .s4 .panel { border-color: var(--eval); background: var(--eval-bg); flex-direction: row; align-items: stretch; gap: 10px; }
+  .box4 { flex: 1; background: #fff; border: 1px solid #bfdccb; border-radius: 7px; padding: 8px; font-size: 20px; font-weight: 650; color: var(--eval); text-align: center; display: flex; flex-direction: column; justify-content: center; }
+  .box4 small { display: block; font-size: 16.5px; font-weight: 500; color: var(--muted); margin-top: 3px; }
+
+  /* 5 compare */
+  .s5 .panel { border-color: var(--bay); background: var(--bay-bg); }
+  .verd { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .v { border-radius: 7px; padding: 6px 4px 5px; text-align: center; color: #fff; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .v b { font-size: 26px; line-height: 1; }
+  .v span { font-size: 17px; font-weight: 600; }
+
+  svg.arrows { position: absolute; inset: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<p class="hint">Canvas 720 × 570 px (one column) · Ctrl+P → Save as PDF → Margins: None → Background graphics. Hidden when printing.</p>
+
+<div id="canvas">
+
+  <div class="step top s1">
+    <div class="head"><span class="num" style="background:var(--data)">1</span>Three settings</div>
+    <div class="panel">
+      <div class="pill">Legal <span>pt</span></div>
+      <div class="pill">Biomedical <span>en</span></div>
+      <div class="pill">Clinical <span>pt</span></div>
+    </div>
+    <div class="cap">same grid in each</div>
+  </div>
+
+  <div class="step top s2">
+    <div class="head"><span class="num" style="background:var(--proxy)">2</span>Rank difficulty</div>
+    <div class="panel">
+      <div class="bars-row">
+        <div class="lvl"><div class="col" style="height:28px;background:#3f9a8f"></div>easy</div>
+        <div class="lvl"><div class="col" style="height:50px;background:#2a7a74"></div>med</div>
+        <div class="lvl"><div class="col" style="height:72px;background:#17524f"></div>hard</div>
+      </div>
+      <hr class="pace-divider">
+      <div class="pace-row">
+        <div class="pace-icon">
+          <svg width="44" height="16" viewBox="0 0 44 16">
+            <rect x="1" y="2" width="12" height="12" rx="2" fill="#3f9a8f"/>
+            <rect x="16" y="2" width="12" height="12" rx="2" fill="#2a7a74"/>
+            <rect x="31" y="2" width="12" height="12" rx="2" fill="#17524f"/>
+          </svg>
+          <span class="pace-label">disj.</span>
+        </div>
+        <div class="pace-icon">
+          <svg width="44" height="16" viewBox="0 0 44 16">
+            <rect x="1" y="8" width="12" height="6" rx="2" fill="#3f9a8f"/>
+            <rect x="1" y="4" width="26" height="10" rx="2" fill="#2a7a74" opacity=".5"/>
+            <rect x="1" y="2" width="42" height="12" rx="2" fill="#17524f" opacity=".35"/>
+            <rect x="1" y="8" width="12" height="6" rx="2" fill="#3f9a8f"/>
+          </svg>
+          <span class="pace-label">cum.</span>
+        </div>
+        <div class="pace-icon">
+          <svg width="44" height="16" viewBox="0 0 44 16">
+            <rect x="1"  y="2" width="4" height="12" rx="1" fill="#5cb8ab"/>
+            <rect x="6"  y="2" width="4" height="12" rx="1" fill="#4faa9e"/>
+            <rect x="11" y="2" width="4" height="12" rx="1" fill="#429c91"/>
+            <rect x="16" y="2" width="4" height="12" rx="1" fill="#378e84"/>
+            <rect x="21" y="2" width="4" height="12" rx="1" fill="#2d8077"/>
+            <rect x="26" y="2" width="4" height="12" rx="1" fill="#24726a"/>
+            <rect x="31" y="2" width="4" height="12" rx="1" fill="#1c645d"/>
+            <rect x="36" y="2" width="4" height="12" rx="1" fill="#155650"/>
+            <rect x="41" y="2" width="3" height="12" rx="1" fill="#0e4843"/>
+          </svg>
+          <span class="pace-label">gran.</span>
+        </div>
+      </div>
+    </div>
+    <div class="cap">difficulty + pacing functions</div>
+  </div>
+
+  <div class="step top s3">
+    <div class="head"><span class="num" style="background:var(--fw)">3</span>Design protocols</div>
+    <div class="panel">
+      <div class="stages"><div class="st L"></div></div>
+      <div class="stages"><div class="st F"></div></div>
+      <div class="stages"><div class="st F"></div><div class="real"></div><div class="st L"></div><div class="real"></div><div class="st L"></div><div class="real"></div><div class="st L"></div></div>
+      <div class="stages"><div class="st L"></div><div class="real"></div><div class="st L"></div><div class="real"></div><div class="st L"></div><div class="real"></div><div class="st L"></div></div>
+      <div class="stages"><div class="st L"></div><div class="virt"></div><div class="st L"></div><div class="virt"></div><div class="st L"></div><div class="virt"></div><div class="st L"></div></div>
+      <div class="stages"><div class="st L"></div><div class="real"></div><div class="st L"></div><div class="real"></div><div class="st L"></div><div class="real"></div><div class="st F"></div></div>
+      <div class="legend">
+        <span><span class="sw L"></span>LoRA</span>
+        <span><span class="sw F"></span>full</span>
+        <span><b style="color:var(--ink)">|</b> reset</span>
+        <span><b style="color:var(--ink)">&#8942;</b> fused</span>
+      </div>
+    </div>
+    <div class="cap">28 protocols: order · capacity · boundary</div>
+  </div>
+
+  <div class="step bot s4">
+    <div class="head"><span class="num" style="background:var(--eval)">4</span>Score</div>
+    <div class="panel">
+      <div class="box4">Fidelity<small>vs. reference</small></div>
+      <div class="box4">LLM judge<small>legal quality</small></div>
+    </div>
+    <div class="cap">same test sets for all protocols</div>
+  </div>
+
+  <div class="step bot s5">
+    <div class="head"><span class="num" style="background:var(--bay)">5</span>Compare pairs</div>
+    <div class="panel">
+      <div class="verd">
+        <div class="v" style="background:var(--better)"><b>&gt;</b><span>better</span></div>
+        <div class="v" style="background:var(--equiv)"><b>=</b><span>equivalent</span></div>
+        <div class="v" style="background:var(--worse)"><b>&lt;</b><span>worse</span></div>
+        <div class="v" style="background:#fff;color:var(--muted);border:1.6px dashed #9aa5b0"><b>?</b><span>unclear</span></div>
+      </div>
+    </div>
+    <div class="cap">Bayesian, margin set by replicas</div>
+  </div>
+
+  <!-- Arrows: 1->2, 2->3 (y = panel middle 60+85=145), 3 down to 4, 4 -> 5 (y = 362+75 = 437) -->
+  <svg class="arrows" width="720" height="570" viewBox="0 0 720 570">
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#16202b"/>
+      </marker>
+    </defs>
+    <g stroke="#16202b" stroke-width="2.6" fill="none" marker-end="url(#ah)">
+      <line x1="227" y1="145" x2="251" y2="145"/>
+      <line x1="467" y1="145" x2="491" y2="145"/>
+      <line x1="600" y1="302" x2="600" y2="358"/>
+      <line x1="377" y1="437" x2="343" y2="437"/>
+    </g>
+  </svg>
+</div>
+</body>
+</html>
