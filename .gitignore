@@ -1,0 +1,16 @@
+# Área de trabalho local, fora do git: dados que não são publicados (texto de
+# corpora, planilhas, logs) e comparações em andamento.
+_out_/
+
+# Travas de segurança para não publicar por engano ao copiar resultados regerados
+**/analise_exemplos.md
+*.xlsx
+*.log
+**/uso_memoria*
+
+# Sistema operacional e editores
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+__pycache__/
