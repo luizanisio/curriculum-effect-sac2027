@@ -111,7 +111,8 @@ quality is also assessed reference-free by an LLM-as-a-Judge (GPT-5, four-point 
 - **GPT-5** (`gpt-5-2025-08-07`, medium reasoning): reference-free LLM-as-a-Judge in the legal setting, outside the
   Qwen family of the evaluated models.
 - **`stjiris/bert-large-portuguese-cased-legal-mlm-mkd-nli-sts-v1`**: legal-domain encoder for BERTScore and SBERT in the
-  legal setting (IRIS project, Portuguese Supreme Court of Justice).
+  legal setting, from the [IRIS project](https://huggingface.co/stjiris) of the Supreme Court of Justice of Portugal
+  (*Supremo Tribunal de Justiça*, Portugal — distinct from the Brazilian STJ whose decisions form the legal corpus).
 
 ---
 
@@ -121,12 +122,12 @@ No document text is stored in this repository.
 
 ### Legal (SUMMA)
 
-19,712 public appellate decisions of the STJ (2022–2024), selected with a cosine-distance diversity filter and
-stratified by rapporteur, branch of law and procedural class: 13,788 / 1,976 / 3,948 for training / validation / test,
-with 16 hierarchical fields in a single JSON.
+19,712 public appellate decisions of the Brazilian Superior Court of Justice (*Superior Tribunal de Justiça* — STJ,
+Brazil; 2022–2024), selected with a cosine-distance diversity filter and stratified by rapporteur, branch of law and
+procedural class: 13,788 / 1,976 / 3,948 for training / validation / test, with 16 hierarchical fields in a single JSON.
 
 The full texts are fetched from the
-[STJ Open Data Portal](https://dadosabertos.web.stj.jus.br/group/jurisprudencia), using the list of selected
+[Brazilian STJ Open Data Portal](https://dadosabertos.web.stj.jus.br/group/jurisprudencia), using the list of selected
 documents in `experiments/legal/dados/filtro_documentos_experimento_summa.csv`:
 
 ```bash
@@ -291,7 +292,7 @@ If you use this code or these results in your research, please cite:
   [**CC BY 4.0**](https://creativecommons.org/licenses/by/4.0/). Please cite the paper when reusing them.
 
 Data remain under the terms of their sources:
-- legal decisions: [STJ Open Data Portal](https://dadosabertos.web.stj.jus.br);
+- legal decisions: [Brazilian STJ Open Data Portal](https://dadosabertos.web.stj.jus.br);
 - [PubMed 20k RCT](https://github.com/Franck-Dernoncourt/pubmed-rct): the terms of the original dataset;
 - SemClinBr: qualified-access license; no text from the corpus is distributed here.
 
@@ -302,7 +303,7 @@ This work is part of the first author's master's research at the Graduate Progra
 
 ## Acknowledgements
 
-The authors thank the **Superior Tribunal de Justiça (STJ)** for making judicial decisions and metadata publicly
+The authors thank the **Superior Tribunal de Justiça (STJ, Brazil)** for making judicial decisions and metadata publicly
 available through its [Open Data Portal](https://dadosabertos.web.stj.jus.br/group/jurisprudencia).
 
 The authors acknowledge the **Coordenação de Aperfeiçoamento de Pessoal de Nível Superior -- Brasil (CAPES)** for its
