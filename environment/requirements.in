@@ -1,0 +1,3 @@
+# Top-level requirements of the replication environment (Python 3.12, Linux, NVIDIA GPU).
+lb-ds[completo]==0.2.0
+liger-kernel
