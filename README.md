@@ -66,8 +66,8 @@ quality is also assessed reference-free by an LLM-as-a-Judge (GPT-5, four-point 
   folder of the experiment, so that every configuration runs as is with `lb-ds` from inside it:
   - numbered configurations for each step (see [Usage](#usage-experiment-walkthrough)): one `04_treinar_<id>.yaml`
     and one `05_extracao_<id>_teste.yaml` for each of the 28 protocols and the two replicas;
-  - `dados/`: the extraction prompt and the train/validation/test splits (document IDs, fold, difficulty band and
-    the random blocks of D18; no text);
+  - `dados/`: the extraction prompt, the lists of documents to fetch (legal) and the train/validation/test splits
+    (document IDs, fold, difficulty band and the random blocks of D18; no text);
   - setting-specific scripts (data preparation, LLM-as-a-Judge, NER metrics).
 - **`results/`**: aggregated results of the paper ([guide](results/README.md)):
   - [`key_contrasts.csv`](results/key_contrasts.csv): the key contrasts of Table 3;
@@ -138,19 +138,46 @@ No document text is stored in this repository.
 
 ### Legal (SUMMA)
 
+**SUMMA**, the structured summary of appellate decisions used in this setting (the task, the extraction prompt in
+`experiments/legal/dados/prompt_summa_raw.txt` and its 16-field schema), was created by Dr. Amilar Domingos Moreira
+Martins (see [Acknowledgements](#acknowledgements)).
+
 19,712 public appellate decisions of the Brazilian Superior Court of Justice (*Superior Tribunal de Justiça* — STJ,
-Brazil; 2022–2024), selected with a cosine-distance diversity filter and stratified by rapporteur, branch of law and
-procedural class: 13,788 / 1,976 / 3,948 for training / validation / test, with 16 hierarchical fields in a single JSON.
+Brazil; 2022–2024, plus 23 published in January and March 2025), selected with a cosine-distance diversity filter and
+stratified by rapporteur, branch of law and procedural class: 13,788 / 1,976 / 3,948 for training / validation / test,
+with 16 hierarchical fields in a single JSON.
 
 The full texts are fetched from the
-[Brazilian STJ Open Data Portal](https://dadosabertos.web.stj.jus.br/group/jurisprudencia), using the list of selected
-documents in `experiments/legal/dados/filtro_documentos_experimento_summa.csv`:
+[Brazilian STJ Open Data Portal](https://dadosabertos.web.stj.jus.br/group/jurisprudencia) by `util_ckan.py`, from the
+lists of documents in `experiments/legal/dados/`:
+
+| List | Documents | Use |
+|---|---:|---|
+| `filtro_documentos_experimento_summa.csv` | 22,000 (folds 1–11) | Folds 1–10 form the split of the paper; fold 11 is outside it |
+| `filtro_documentos_experimento_summa_fold12.csv` | 471 (fold 12, published on 25 May 2026) | Outside the split of the paper |
 
 ```bash
 cd experiments/legal
-python util_ckan.py --config 01_extracao.yaml          # downloads and joins the decisions
-python util_ckan.py --config 01_extracao.yaml --view   # only shows the generated parquet
+python util_ckan.py --config 01_extracao.yaml --contar   # counts what would be extracted, without the texts
+python util_ckan.py --config 01_extracao.yaml            # downloads and joins the decisions (about 3.6 GB of ZIPs)
+python util_ckan.py --config 01_extracao.yaml --view     # only shows the generated parquet
 ```
+
+The extraction writes 22,269 of the 22,471 listed documents to `dados/integras_experimento_summa_novos.parquet`:
+- **202 documents are not extracted.** Each one shares its `id_mapa` (registry, date and type) with another decision of
+  the same case published on the same day. The portal's map keeps only one of them; the others are listed in
+  `dados/integras_experimento_summa_novos_nao_encontrados.csv`. In the original parquet these rows have an empty text,
+  and none of them is in the split.
+- **One decision of fold 7** (`184283670`) has the marker `#ERRO_CARGA_ITEOR#` in place of its text in the published
+  ZIP. The original parquet stored the marker as text, and the decision is one of the 13,788 training examples; the
+  current `util_ckan.py` leaves the text empty.
+
+Apart from these, the texts, folds and `pasta` of the other 22,268 documents are identical to those of the experiment
+(checked in December 2026 against the portal's files). If the STJ republishes a file, the text may change. The notebook
+[`01_reconstrucao_summa.ipynb`](https://github.com/luizanisio/llms/blob/main/src/ckan_playground/01_reconstrucao_summa.ipynb)
+(in the [`llms`](https://github.com/luizanisio/llms) repository, also on
+[Colab](https://colab.research.google.com/github/luizanisio/llms/blob/main/src/ckan_playground/01_reconstrucao_summa.ipynb),
+no GPU) rebuilds the same dataset step by step and explains each missing document.
 
 The split, with document IDs, fold and difficulty band, is in `experiments/legal/dados/divisao_Qwen235b_Qwen7b*.csv`.
 
@@ -421,3 +448,10 @@ The authors also acknowledge the **Pontifícia Universidade Católica do Paraná
 institutional support that enabled this research. J. P. Barddal would like to thank the **Conselho Nacional de
 Desenvolvimento Científico e Tecnológico (CNPq)** for grant 303635/2024. Finally, the authors acknowledge
 **Financiadora de Estudos e Projetos (Finep)**, grant FINEP ProInfra 2021 Ref: 259/2022.
+
+In the legal setting, the authors thank **Dr. Amilar Domingos Moreira Martins**, author of SUMMA, the structured summary
+of appellate decisions used in that setting: the task, the extraction prompt and its 16-field schema. Dr. Martins holds
+a master's degree and a doctorate, both on law and artificial intelligence: the master's dissertation
+[*Agrupamento automático de documentos jurídicos com uso de inteligência artificial*](https://repositorio.idp.edu.br/entities/publication/25bc7ca9-a2c3-4d50-9d32-9c6d0d71ce1c)
+(IDP, 2018) and the doctoral thesis *Limites Constitucionais à Inteligência Artificial e Limites dos Limites*. His works are listed in his
+[profile](https://www.escavador.com/sobre/277362353/amilar-domingos-moreira-martins).

@@ -1,0 +1,53 @@
+cff-version: 1.2.0
+message: "If you use these configurations or results, please cite the paper below."
+title: "Decomposing the Curriculum Effect in LLM Fine-Tuning: replication package"
+type: dataset
+authors:
+  - family-names: Batitucci
+    given-names: Luiz Anísio Vieira
+    orcid: "https://orcid.org/0009-0009-6229-7317"
+    affiliation: "Pontifícia Universidade Católica do Paraná (PUCPR)"
+  - family-names: Paraiso
+    given-names: Emerson Cabrera
+    orcid: "https://orcid.org/0000-0002-6740-7855"
+    affiliation: "Pontifícia Universidade Católica do Paraná (PUCPR)"
+  - family-names: Barddal
+    given-names: Jean Paul
+    orcid: "https://orcid.org/0000-0001-9928-854X"
+    affiliation: "Pontifícia Universidade Católica do Paraná (PUCPR)"
+repository-code: "https://github.com/luizanisio/curriculum-effect-sac2027"
+license:
+  - MIT
+  - CC-BY-4.0
+keywords:
+  - curriculum learning
+  - progressive training
+  - LLM fine-tuning
+  - LoRA
+  - Bayesian comparison
+  - structured extraction
+preferred-citation:
+  type: conference-paper
+  title: "Decomposing the Curriculum Effect in LLM Fine-Tuning: A Controlled Study of Progressive Strategies Across Domains and Languages"
+  authors:
+    - family-names: Batitucci
+      given-names: Luiz Anísio Vieira
+      orcid: "https://orcid.org/0009-0009-6229-7317"
+    - family-names: Paraiso
+      given-names: Emerson Cabrera
+      orcid: "https://orcid.org/0000-0002-6740-7855"
+    - family-names: Barddal
+      given-names: Jean Paul
+      orcid: "https://orcid.org/0000-0001-9928-854X"
+  collection-title: "Proceedings of the 42nd ACM/SIGAPP Symposium on Applied Computing (SAC '27)"
+  conference:
+    name: "SAC '27: The 42nd ACM/SIGAPP Symposium on Applied Computing"
+    city: Gwangju
+    country: KR
+    date-start: "2027-04-05"
+    date-end: "2027-04-09"
+  publisher:
+    name: "Association for Computing Machinery"
+    city: "New York, NY, USA"
+  year: 2027
+  month: 4

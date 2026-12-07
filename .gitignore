@@ -8,6 +8,11 @@ _out_/
 *.log
 **/uso_memoria*
 
+# Saídas da coleta do CKAN (legal): cache de ZIPs e dataset com os textos
+experiments/legal/downloads_stj/
+experiments/legal/dados/integras_experimento_summa_novos*
+experiments/**/*.parquet
+
 # Sistema operacional e editores
 Thumbs.db
 desktop.ini
@@ -16,3 +21,4 @@ desktop.ini
 __pycache__/
 .ipynb_checkpoints/
 
+README_TODO.md
