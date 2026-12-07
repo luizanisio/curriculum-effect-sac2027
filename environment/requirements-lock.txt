@@ -5,6 +5,7 @@
 # Install (inside a fresh Python 3.12 environment):
 #   pip install -r requirements-lock.txt --extra-index-url https://download.pytorch.org/whl/cu128
 # Tested on 2026-12-06 (WSL2 Debian 13, RTX 3060 12 GB): training, vLLM inference and comparison.
+# lb-ds updated to 0.2.1 on 2026-12-07; its dependencies are the same as those of 0.2.0.
 absl-py==2.5.1
     # via rouge-score
 accelerate==1.14.0
@@ -282,7 +283,7 @@ kiwisolver==1.5.1
     # via matplotlib
 lark==1.2.2
     # via vllm
-lb-ds==0.2.0
+lb-ds==0.2.1
     # via -r requirements.in
 levenshtein==0.27.5
     # via python-levenshtein

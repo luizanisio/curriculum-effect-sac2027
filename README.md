@@ -106,7 +106,7 @@ quality is also assessed reference-free by an LLM-as-a-Judge (GPT-5, four-point 
 
 | Component | Specification |
 |---|---|
-| Code | [`lb-ds`](https://github.com/luizanisio/lb-ds) 0.2.0 (`lb-ds==0.2.0`) |
+| Code | [`lb-ds`](https://github.com/luizanisio/lb-ds) 0.2.1 (`lb-ds==0.2.1`). The files in `results/` were generated with 0.2.0; 0.2.1 changes only environment checks and CLI messages ([changelog](https://github.com/luizanisio/lb-ds/blob/main/CHANGELOG.md)) |
 | Training and inference GPUs | NVIDIA H100 (PUCPR HPC cluster) and NVIDIA H200 |
 | Comparison and development GPU | NVIDIA RTX 3060: comparisons (`lbds-comparar`) and small experiments while developing `lb-ds` |
 | Fine-tuning | Hugging Face Transformers + PEFT + TRL (`SFTTrainer`); AdamW-8bit, cosine schedule, effective batch 16, seed 3407, loss on responses only |
@@ -236,11 +236,12 @@ pip install -r environment/requirements-lock.txt --extra-index-url https://downl
 lbds-ambiente --extras treino vllm bert   # checks packages, GPU and environment variables
 ```
 
-- `environment/requirements-lock.txt` pins all 229 packages (`lb-ds` 0.2.0, `torch` 2.10.0+cu128, `vllm` 0.18.1,
-  `transformers` 4.57.6, `peft` 0.19.1, `trl` 1.7.0). A plain `pip install "lb-ds[completo]==0.2.0"` pulls newer
+- `environment/requirements-lock.txt` pins all 229 packages (`lb-ds` 0.2.1, `torch` 2.10.0+cu128, `vllm` 0.18.1,
+  `transformers` 4.57.6, `peft` 0.19.1, `trl` 1.7.0). A plain `pip install "lb-ds[completo]==0.2.1"` pulls newer
   releases of vLLM, PyTorch and pandas that were not used in the paper.
 - To keep the paper's stack but let the other packages float, use
   `pip install -r environment/requirements.in -c environment/constraints.txt --extra-index-url https://download.pytorch.org/whl/cu128`.
+  `lbds-ambiente --constraints` prints the same tested versions in the format of `pip -c`.
 - The `freeze_*.txt` files record the original environments and are not meant for installation (the H100 freeze,
   for instance, lists a numpy version that conflicts with vLLM 0.18.1).
 
@@ -272,9 +273,8 @@ python -m lbds treinar --datasets 04_treinar_d7.yaml   # instances per stage and
 ```
 
 Expected sizes (train / validation / test): legal 13,788 / 1,976 / 3,948; biomedical 14,996 / 2,499 / 2,500;
-clinical 697 / 103 / 197. In `lb-ds` 0.2.0, protocols whose stages share the same validation set print
-`❌ Eval Global: ...` during `--datasets`; it is informational (the global evaluation is skipped as redundant), not an
-error.
+clinical 697 / 103 / 197. Protocols whose stages share the same validation set print `ℹ Eval Global dispensado: ...`
+during `--datasets`: the global evaluation is skipped as redundant (`lb-ds` 0.2.0 printed the same notice with ❌).
 
 ### 1. Data and reference
 - `01_extracao.yaml` (legal): builds the dataset (see [Datasets](#datasets)).
