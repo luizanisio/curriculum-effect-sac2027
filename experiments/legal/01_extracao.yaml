@@ -1,0 +1,118 @@
+# ==========================================================================
+# Configuração de Extração de Dados do CKAN
+# Contar sem baixar os textos: python util_ckan.py --config 01_extracao.yaml --contar
+# Executar com: python util_ckan.py --config 01_extracao.yaml
+# Visualizar com: python util_ckan.py --config 01_extracao.yaml --view
+# ==========================================================================
+
+#| =========================================================================
+#| MISCELÂNEA
+#| =========================================================================
+#| Configurações diversas (logs, variáveis de ambiente).
+misc:
+  pastas_base: 
+    - .   # pasta deste experimento (ajuste ao seu ambiente)
+  pastas_modelos:  
+    - ./treinos   # modelos treinados (ajuste ao seu ambiente)
+    - ./modelos   # modelos base baixados (ajuste ao seu ambiente)
+
+# --- Configuração Geral ---
+config:
+  download_dir: "./downloads_stj"
+  atualizar_cache_e_mapas: true
+
+# --- Saída ---
+saida:
+  # Caminho do arquivo de saída. O formato de exportação será deduzido automaticamente
+  # da extensão utilizada (suporta: .parquet, .feather, .csv).
+  # Além do arquivo de dados, será gerado automaticamente um arquivo .md com o
+  # mesmo nome, contendo um resumo (EDA) das colunas passíveis de agrupamento.
+  arquivo: "./dados/integras_experimento_summa_novos.parquet"
+  
+  # Mapeia colunas diretamente geradas pelo processo do CKAN
+  # Colunas disponíveis na extração de Íntegras: 
+  #   id_mapa, numero_registro, data_publicacao, data_publicacao_iso, tipo_decisao, 
+  #   seq_documento, processo, ministro, arquivo_integra, arquivo_metadados, integra
+  # Colunas disponíveis na extração de Espelhos: 
+  #   id, numeroRegistro, siglaClasse, descricaoClasse, nomeOrgaoJulgador, ministroRelator, 
+  #   tipoDeDecisao, dataPublicacao, dataDecisao, teseJuridica, tema, referenciasLegislativas, 
+  #   jurisprudenciaCitada, notas, termosAuxiliares, informacoesComplementares, acordaosSimilares, 
+  #   id_mapa, orgao, data_publicacao_iso, seq_documento_acordao, tem_integra, ementa, decisao, integra
+  # Colunas auto-padronizadas pelo script:
+  #   dt_publicacao, ano, sg_classe, num_registro, seq_documento_acordao
+  colunas_ckan:
+    processo: processo
+    ministro: ministro
+    dt_publicacao: dt_publicacao
+    # orgao_julgador: só existe na extração de espelhos; as íntegras não trazem o órgão julgador
+    sg_classe: sg_classe
+    integra: integra
+    num_registro: num_registro
+    seq_documento_acordao: seq_documento_acordao
+    ano: ano
+    tipo_decisao: tipo_decisao
+    # ementa: só existe na extração de espelhos; as íntegras não trazem a ementa
+  
+  # Preserva colunas (faz merge via left-join) advindas do arquivo_origem configurado nas extrações
+  colunas_origem:
+    # sg_ramo_direito: não está nas listas de documentos (colunas: seq_documento_acordao, dt_publicacao, fold, pasta)
+    pasta: pasta
+    fold: fold
+
+# --- Sequência de Extrações ---
+# Resultado esperado (cache de junho/2026): 22.269 linhas, de 22.471 documentos listados
+# - grupo 1: 21.798 dos 22.000 documentos do CSV; os outros 202 são colisões de id_mapa
+#   (dois acórdãos do mesmo registro publicados no mesmo dia; o mapa guarda um deles) e
+#   aparecem em <saida>_nao_encontrados.csv com o motivo "id_mapa duplicado". No parquet
+#   do experimento essas 202 linhas estão com a íntegra vazia e não entram no treino nem no teste
+# - grupo 2: os 471 documentos do fold 12, todos com texto
+# - 1 documento do fold 7 (184283670) sai sem texto: o ZIP publicado traz o marcador
+#   #ERRO_CARGA_ITEOR#, que o parquet do experimento guardou como íntegra
+extracoes:
+  # Grupo 1: folds 1–11, lista de documentos selecionados (acórdãos de 2022–2025);
+  # fold e pasta vêm da lista (colunas_origem)
+  - tipo: "integras"
+    incluir_texto: true
+    filtros:
+      arquivo_origem: "./dados/filtro_documentos_experimento_summa.csv"
+      coluna_documentos: "seq_documento_acordao"
+      #tipo_decisao: acordao
+    colunas_fixas:
+      - extracao: "$hoje"
+      
+  # Grupo 2: fold 12, os 471 acórdãos publicados em 25/05/2026 usados no experimento
+  # - o fold 12 fica fora do treino do artigo, que usa fold <= 10
+  # - a lista reproduz o experimento exatamente. Selecionar por filtro (datas: ["2026-05-25"],
+  #   classes AREsp/REsp/HC/RHC, tipo_decisao: acordao) traz 1.557 acórdãos, dos quais 1.089 sem
+  #   texto no ZIP publicado, e deixa de fora 3 documentos de outras classes
+  - tipo: "integras"
+    incluir_texto: true
+    filtros:
+      arquivo_origem: "./dados/filtro_documentos_experimento_summa_fold12.csv"
+      coluna_documentos: "seq_documento_acordao"
+    colunas_fixas:
+      - extracao: "$hoje"
+
+  # Grupo 3: Extração de processos específicos
+  # - tipo: "integras"
+  #   incluir_texto: true
+  #   filtros:
+  #     # busca pela chave processo (case insensitive) ou numero_registro (12 números string) ou tuplas [registro, data_publicacao] ou [registro, data_publicacao, tipo_decisao]
+  #     processos: ["REsp 2046214", "AREsp 2831077", ["202403674719", "2025-01-03"], ["REsp 2045705", "20230320", "DECISÃO"]]
+  #     documentos: [289154352, 289154346]
+  #   colunas_fixas:
+  #     - fold: 13
+  #     - pasta: "./saidas/<<tipo>>_especificos"
+
+  # Grupo 4: Extração de espelhos de uma data
+  # - tipo: "espelhos"
+  #   incluir_integras: true
+  #   filtros:
+  #     anos: ["2026"]
+  #     datas: ["2026-04-30","2026-03-31"]
+  #     classes: ["AREsp", "REsp", "HC", "RHC"]
+  #     tipo_decisao: acordao
+  #   colunas_fixas:
+  #     - fold: 12
+  #     - pasta: './saidas/<<tipo>>_novos'
+  #     - extracao: "$hoje"

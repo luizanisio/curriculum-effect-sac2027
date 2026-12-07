@@ -1,0 +1,61 @@
+# ==========================================================================
+# Configuração para extração com vLLM do modelo treinado (Test Cases)
+# Protocolo D1b — Réplica 3 de 3 (teste de consistência)
+# Executar com: lbds-extrair --config 05_extracao_d1b_teste.yaml
+# ==========================================================================
+
+# --- Miscelânea ---
+misc:
+  pastas_base:
+    - .   # pasta deste experimento (ajuste ao seu ambiente)
+  pastas_modelos:
+    - ./treinos   # modelos treinados (ajuste ao seu ambiente)
+    - ./modelos   # modelos base baixados (ajuste ao seu ambiente)
+
+# --- Modelo ---
+# caminho: caminho para modelo HuggingFace (local ou hub)
+# lora: caminho para adaptador LoRA treinado (opcional, deixe vazio se não usar)
+modelo:
+  caminho: "Qwen2.5-7B-Instruct(d1b)"
+  lora: ""
+
+# --- Configuração do vLLM ---
+vllm:
+  gpu_memory_utilization: 0.90
+  max_model_len: 12288
+  tensor_parallel_size: 1
+  dtype: "auto"
+  quantization: bitsandbytes
+  load_format: bitsandbytes
+
+# --- Parâmetros de Geração ---
+geracao:
+  max_tokens: 8192
+  temperature: 0.01
+  top_k: 2
+  top_p: 0.9
+  batch_size: 5
+  tentativas: 20      # tentativas de extração (em caso de erro, tenta novamente apenas para os que tiveram falha)
+  pausa_tentativas: 5 # pausa em segundos antes de uma nova tentativa
+
+# --- Entrada ---
+entrada:
+  arquivo: "dados/semclinbr.parquet"
+  campo_chave: "id"
+  campo_texto: "texto"
+  prompt_template: "dados/prompt_semclinbr.txt"
+  variavel_texto: "<<--TEXTO-->>"
+  system_prompt: "You are an expert clinical annotator."
+  filtro:
+    # A divisão treino/teste/validação vem de dados/divisao_Gold_Qwen7B.csv,
+    # gerado pelo passo 03. O filtro externo carrega esse arquivo, seleciona
+    # alvo=teste e processa apenas esses ids.
+    filtro_externo:
+      arquivo: "dados/divisao_Gold_Qwen7B.csv"
+      campo_id: "id"
+      dataset_filtro: {"alvo": "teste"}
+
+# --- Saída ---
+saida:
+  arquivo: "saidas/saida_semclinbr_7b(d1b)_teste.parquet"
+  tipo_saida: "json"

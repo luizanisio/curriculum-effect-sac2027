@@ -1,0 +1,59 @@
+Extract the structured clinical annotations from the clinical note below in tag <NOTE></NOTE>.
+
+Use only the following semantic types as tags:
+Abbreviation; Finding; Therapeutic or Preventive Procedure;
+Sign or Symptom; Quantitative Concept; Laboratory or Test Result;
+Pharmacologic Substance; Health Care Activity; Negation;
+Disease or Syndrome; Organic Chemical; Diagnostic Procedure;
+Temporal Concept; Medical Device; Body Location or Region;
+Body Part, Organ, or Organ Component; Clinical Attribute; Patient or Disabled Group;
+Professional or Occupational Group; Health Care Related Organization; Injury or Poisoning;
+Qualitative Concept; Laboratory Procedure; Physiologic Function;
+Spatial Concept; Pathologic Function; Amino Acid, Peptide, or Protein;
+Hormone; Intellectual Product; Family Group;
+Antibiotic; Neoplastic Process; Organism Function;
+Body Substance; Food; Manufactured Object;
+Functional Concept; Drug Delivery Device; Mental or Behavioral Dysfunction;
+Anatomical Abnormality; Bacterium; Population Group;
+Classification; Body Space or Junction; Biologically Active Substance;
+Body System; Daily or Recreational Activity; Inorganic Chemical;
+Acquired Abnormality; Clinical Drug; Organism Attribute;
+Age Group; Virus; Hazardous or Poisonous Substance;
+Nucleic Acid, Nucleoside, or Nucleotide; Individual Behavior; Organ or Tissue Function;
+Occupational Activity; Immunologic Factor; Congenital Abnormality;
+Mental Process; Biomedical or Dental Material; Substance;
+Vitamin; Event; Idea or Concept;
+Enzyme; Machine Activity; Educational Activity;
+Element, Ion, or Isotope; Research Activity; Tissue;
+Activity; Cell; Fungus;
+Natural Phenomenon or Process; Phenomenon or Process; Physical Object;
+Amino Acid Sequence; Behavior; Biomedical Occupation or Discipline;
+Cell or Molecular Dysfunction; Fish; Group;
+Molecular Function; Organization; Plant;
+Regulation or Law; Social Behavior.
+
+Return a valid JSON object matching the following schema exactly:
+{
+  "entities": [
+    {
+      "id": "integer — sequential, starting at 1, following the order of appearance in the text",
+      "text": "string — the span exactly as it appears in the text",
+      "tag": "string — semantic type of the span; multiple types separated by |",
+      "abbr": "string — expanded form when the span is an abbreviation"
+    }
+  ],
+  "relations": [
+    {
+      "annotation1": "integer — id of the source entity",
+      "annotation2": "integer — id of the target entity",
+      "reltype": "string — associated_with or negation_of"
+    }
+  ]
+}
+
+If no entity or relation is present, return an empty list. If a field does not apply, return an empty string. Do not hallucinate information.
+Make sure to extract the spans exactly as they appear in the original text, preserving spelling, accentuation and casing, and to list them in the order in which they appear in the text.
+
+<NOTE>
+<<--TEXTO-->>
+</NOTE>

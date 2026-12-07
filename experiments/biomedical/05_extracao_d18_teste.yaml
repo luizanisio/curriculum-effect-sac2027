@@ -1,0 +1,53 @@
+# ==========================================================================
+# Configuração para extração com vLLM do modelo treinado (Test Cases)
+# Protocolo D18: Controle — blocos aleatórios em LoRA 16 bits (ordenação vs. efeito de bloco)
+# Executar com: lbds-extrair --config 05_extracao_d18_teste.yaml
+# ==========================================================================
+
+# --- Miscelânea ---
+misc:
+  pastas_base: 
+    - .   # pasta deste experimento (ajuste ao seu ambiente)
+  pastas_modelos:  
+    - ./treinos   # modelos treinados (ajuste ao seu ambiente)
+    - ./modelos   # modelos base baixados (ajuste ao seu ambiente)
+
+# --- Modelo ---
+# Protocolo D18 é LoRA-only → base + adaptador LoRA
+modelo:
+  caminho: "Qwen2.5-1.5B-Instruct"
+  lora: "Qwen2.5-1.5B-Instruct(d18)"
+
+# --- Configuração do vLLM ---
+vllm:
+  gpu_memory_utilization: 0.90
+  max_model_len: 8192
+  tensor_parallel_size: 1
+  dtype: "auto"
+  enforce_eager: true
+
+# --- Parâmetros de Geração ---
+geracao:
+  max_tokens: 4096
+  temperature: 0.01
+  top_k: 2
+  top_p: 0.9
+  batch_size: 30
+
+# --- Entrada ---
+  tentativas: 20      # tentativas de extração (em caso de erro, tenta novamente apenas para os que tiveram falha)
+  pausa_tentativas: 5 # pausa em segundos antes de uma nova tentativa
+entrada:
+  arquivo: "dados/pubmed-rct-20k.parquet"
+  campo_chave: "pmid"
+  campo_texto: "article"
+  prompt_template: "dados/prompt_pubmed_rct.txt"
+  variavel_texto: "<<--TEXTO-->>"
+  system_prompt: "You are an expert biomedical data extractor."
+  filtro:
+    dataset_filtro: {"split": "test"}
+
+# --- Saída ---
+saida:
+  arquivo: "saidas/saida_pubmed_1_5b(d18)_teste.parquet"
+  tipo_saida: "json"
