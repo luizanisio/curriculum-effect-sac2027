@@ -180,6 +180,10 @@ Apart from these, the texts, folds and `pasta` of the other 22,268 documents are
 no GPU) rebuilds the same dataset step by step and explains each missing document.
 
 The split, with document IDs, fold and difficulty band, is in `experiments/legal/dados/divisao_Qwen235b_Qwen7b*.csv`.
+Unlike in the other two settings, where all formatting failures of the untrained model are kept as hard instances, here
+most of them were left out of the split: of the 127 failures in folds 1–10, 100 were excluded and 27 kept as hard
+(15 / 2 / 10 in training / validation / test). The 19,712 decisions already exclude those 100, so the failure rate of the
+untrained model (A) on the legal test set is underestimated.
 
 ### Biomedical (PubMed 20k RCT)
 
@@ -210,6 +214,10 @@ schedule; *virtual* keeps one trajectory.
 | Curriculum with capacity scaling | D1, D2, D3, D4 (swap, disjoint/cumulative), D11, D12 (granular), D14, D15 (LoRA warm-up), D19 (unfreeze), D22 (gating), D24, D25 (fused granular) |
 | Negative controls | D9, D10 (anti-curriculum), D16 (unordered stages), D18 (random blocks) |
 | Replicas (ROPE calibration) | D1a, D1b (same configuration and seed as D1) |
+
+Learning rates are 2×10⁻⁵ in LoRA stages and 5×10⁻⁶ in full fine-tuning stages, with two exceptions: the last stage of
+D19 and D20, when all layers are trainable, uses 3×10⁻⁶ (the first three use 5×10⁻⁶), and the stabilisation stage of D15
+uses 1×10⁻⁶.
 
 The full grid (stages, pacing, capacity mechanism, boundary and precision) is in Table 1 of the paper.
 Hyperparameters by protocol are in `results/RESUMO_EXPERIMENTOS.md`, and each protocol has its own
